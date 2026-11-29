@@ -334,7 +334,7 @@ function IntakeFormView({
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl overflow-hidden shadow-md shadow-indigo-500/20 flex-shrink-0">
-              <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover" />
+              <img src="/logo.png" alt="Logo" className="w-full h-full object-cover" />
             </div>
             <div>
               <span className="font-bold text-base tracking-tight text-[#0f172a] block leading-none" style={{ fontFamily: 'Plus Jakarta Sans' }}>
