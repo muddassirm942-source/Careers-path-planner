@@ -97,7 +97,7 @@ Open your browser and navigate to **`http://localhost:3000`**.
 
 ## Demo Video
 
-[paste Google Drive link]
+[Demo Video](https://drive.google.com/file/d/1j6Ovo2_N7xZOOJjKe2ICfln1cf1AiHFA/view?usp=drivesdk)
 
 ---
 
