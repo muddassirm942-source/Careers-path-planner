@@ -2,6 +2,8 @@
 
 **Career Path Planner** is an AI-powered tool that gives college students a personal, realistic career plan to reach their dream job.
 
+🌐 **Live Demo:** [https://careers-path-planner.vercel.app/](https://careers-path-planner.vercel.app/)
+
 ---
 
 ## The Problem
@@ -89,7 +91,7 @@ Open your browser and navigate to **`http://localhost:3000`**.
 
 ## Live Link
 
-[paste Vercel link]
+🌐 **Vercel Live Application:** [https://careers-path-planner.vercel.app/](https://careers-path-planner.vercel.app/)
 
 ---
 
