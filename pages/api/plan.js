@@ -15,19 +15,27 @@
  *  ✓ Safe fallback if Gemini returns malformed JSON
  */
 
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+/** Remove all HTML tags, line breaks, and trim whitespace. */
 function sanitise(str) {
   return String(str)
     .replace(/<[^>]*>/g, '')
     .trim()
 }
 
+/** Safe JSON extraction – handles code fences and extra prose gracefully. */
 function extractJson(text) {
   if (!text) throw new Error('Empty response from model')
+  
+  // 1. Try markdown fenced code block
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/)
   const candidate = (fenced ? fenced[1] : text).trim()
+  
   try {
     return JSON.parse(candidate)
   } catch (err) {
+    // 2. Fallback: extract substring between first '{' and last '}'
     const firstBrace = candidate.indexOf('{')
     const lastBrace = candidate.lastIndexOf('}')
     if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
@@ -37,6 +45,7 @@ function extractJson(text) {
   }
 }
 
+// ─── Fallback payload returned when Gemini output is unparseable ──────────────
 const FALLBACK = {
   whereYouStand: {
     matchScore: "68%",
@@ -141,11 +150,14 @@ const FALLBACK = {
   ],
 }
 
+// ─── Main Handler ─────────────────────────────────────────────────────────────
 export default async function handler(req, res) {
+  // 1. Only allow POST
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed. Use POST.' })
   }
 
+  // 2. Read and validate the API key (never log it)
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey || !apiKey.trim()) {
     console.error('[api/plan] GEMINI_API_KEY environment variable is missing or empty.')
@@ -154,6 +166,7 @@ export default async function handler(req, res) {
     })
   }
 
+  // 3. Parse request body
   let body
   try {
     body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body
@@ -163,6 +176,7 @@ export default async function handler(req, res) {
 
   const { education, skills, interests, targetCareer, hoursPerWeek } = body || {}
 
+  // 4. Server-side field validation
   const MAX_LEN = 500
   const validationErrors = []
 
@@ -201,12 +215,14 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: validationErrors.join(' ') })
   }
 
+  // 5. Sanitise inputs
   const safeEducation    = sanitise(education)
   const safeSkills       = sanitise(skills)
   const safeInterests    = sanitise(interests)
   const safeTargetCareer = sanitise(targetCareer)
   const safeHours        = hours
 
+  // 6. Build the Gemini prompt (Simple, plain English, highly actionable)
   const prompt = `
 You are an expert, friendly mentor for college students. Your goal is to guide this student step-by-step to become a successful ${safeTargetCareer}.
 
@@ -265,6 +281,7 @@ Rules:
 - Return ONLY the JSON object.
 `.trim()
 
+  // 7. Call Gemini API with automatic candidate model failover and per-model timeout
   const CANDIDATE_MODELS = [
     'gemini-3.5-flash-lite',
     'gemini-flash-lite-latest',
@@ -282,6 +299,7 @@ Rules:
       if (controller.signal.aborted) break
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`
 
+      // Create a 7-second per-model timeout to avoid hanging on busy models
       const modelController = new AbortController()
       const modelTimeout = setTimeout(() => modelController.abort(), 7_000)
 
@@ -330,6 +348,7 @@ Rules:
     clearTimeout(timeoutId)
   }
 
+  // 8. Parse and validate JSON
   let parsed
   try {
     parsed = extractJson(geminiText)
@@ -338,6 +357,7 @@ Rules:
     return res.status(200).json(FALLBACK)
   }
 
+  // Verify structure
   if (
     !parsed ||
     typeof parsed !== 'object' ||
@@ -349,6 +369,7 @@ Rules:
     return res.status(200).json(FALLBACK)
   }
 
+  // 9. Return validated plan
   return res.status(200).json({
     whereYouStand: parsed.whereYouStand,
     skillGaps:     parsed.skillGaps,

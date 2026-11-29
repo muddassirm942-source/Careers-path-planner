@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import { useState, useRef, useEffect } from 'react'
+import SplashScreen from '../components/SplashScreen'
 
 // ─── Preset skills for quick selection (all start unselected) ────────────────
 const DEFAULT_SKILLS = [
@@ -65,7 +66,10 @@ function validateInputs({ education, skills, interests, targetCareer, hoursPerWe
 }
 
 export default function CareerPathPlanner() {
-  // ── Views: 'form' | 'loading' | 'results' | 'error'
+  // ── Splash screen state ───────────────────────────────────────
+  const [showSplash, setShowSplash] = useState(true);
+
+  // ── Views: 'form' | 'loading' | 'results' | 'error' ───────────────
   const [view, setView] = useState('form')
 
   // ── Form State (All start strictly empty as required) ─────────────────────
@@ -239,6 +243,11 @@ export default function CareerPathPlanner() {
 
       <div className="min-h-screen bg-physical-texture text-[#0f172a] antialiased selection:bg-[#3525cd] selection:text-white">
         
+        {/* ── Intro Splash Animation ── */}
+        {showSplash && (
+          <SplashScreen onStart={() => setShowSplash(false)} />
+        )}
+
         {/* ── View Router ── */}
         {view === 'form' && (
           <IntakeFormView

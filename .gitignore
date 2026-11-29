@@ -9,7 +9,7 @@ out/
 build/
 dist/
 
-# SECRETS
+# ⚠️  SECRETS — NEVER COMMIT THESE ⚠️
 .env
 .env.local
 .env.development.local
@@ -24,3 +24,10 @@ yarn-error.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Editor directories
+.vscode/
+.idea/
+
+# Vercel
+.vercel
